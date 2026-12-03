@@ -7,7 +7,7 @@ production as possible: four connectors, the unified gateway and the site.
 ./deploy.sh
 ```
 
-That's it. Then open <http://localhost:8180/app.html>, create your account,
+That's it. Then open <http://localhost:8180/dashboard/>, create your account,
 **save the 16-digit unlock code**, unlock it to create an **API key**, and call
 <http://localhost:9100> with that key exactly like a hosted customer would.
 
@@ -19,8 +19,9 @@ created, reset or revoked without touching the account or its credits.
 
 1. Clones `apieverything/connectors`, `apieverything/core` and
    `apieverything/web` if they are not already present next to this file.
-2. Generates `.deploy/.env` with a **random admin token** (kept across runs) and
-   `.deploy/config.js` pointing the dashboard at the local gateway.
+2. Generates `.deploy/.env` with a **random admin token** (kept across runs).
+   The site is built with `NEXT_PUBLIC_GATEWAY_URL` pointing at the local
+   gateway (Compose build arg, baked in at build time).
 3. `docker compose up -d --build` for six services:
 
    | Service | Network | Exposed |
@@ -102,8 +103,8 @@ subscription, no monthly reset.
 
 ## Security notes
 
-- `.deploy/` is gitignored: it holds the local admin token and generated config.
-  The public `web/assets/config.js` keeps `GATEWAY_URL` empty so the live site
+- `.deploy/` is gitignored: it holds the local admin token. The `web`
+  repository keeps `NEXT_PUBLIC_GATEWAY_URL` empty by default so the live site
   stays honest ("not launched") until a real hosted gateway is deployed.
 - The 16-digit unlock code opens the account; only `ae_…` API keys are accepted
   for API calls. The gateway stores SHA-256 hashes of both, never the raw
